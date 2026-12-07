@@ -1,1 +1,53 @@
-
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix-It Queue Mini</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px}
+.wrap{max-width:600px;margin:0 auto}
+h1{font-size:32px;margin:0}h1 span{font-size:13px;color:#cbd5e1;display:block;font-weight:400}
+.card{background:#fff;color:#111;border-radius:12px;padding:12px;margin:10px 0}
+input,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
+button{padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
+.btn{background:#0ea5e9;color:#fff;width:100%}
+.job{border-top:1px solid #e2e8f0;padding:10px 0}.job h3{margin:0;font-size:16px}.job p{margin:4px 0;color:#475569;font-size:13px}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.wait{background:#fef3c7}.prog{background:#dbeafe}.done{background:#dcfce7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔧 Fix-It Queue<span>Post a job. Get a ticket. Get it fixed.</span></h1>
+<p style="font-size:12px;color:#cbd5e1">Waiting → In Progress → Ticket Done</p>
+<p id="status" style="font-size:12px">Loading...</p>
+<div class="card">
+<input id="title" placeholder="Job title — ex: Leaky faucet">
+<textarea id="desc" rows="2" placeholder="What needs fixing?"></textarea>
+<input id="name" placeholder="Your name">
+<button class="btn" onclick="addJob()">+ Add Job — Get Ticket</button>
+</div>
+<div class="card" id="list"></div>
+</div>
+<script>
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_URL_HERE";
+const SUPABASE_KEY="PASTE_YOUR_ANON_KEY_HERE";
+let jobs=[
+{id:1,title:"Leaky kitchen faucet",description:"Drips all night",status:"Waiting",sender:"Maria"},
+{id:2,title:"Light switch not working",description:"Living room",status:"In Progress",sender:"Angel"},
+{id:3,title:"Door handle loose",description:"Wobbles",status:"Ticket Done",sender:"Emily"}
+];
+async function loadJobs(){
+if(SUPABASE_URL.includes("PASTE")){document.getElementById("status").textContent="Demo mode — paste your Supabase keys at top";render();return;}
+try{
+const r=await fetch(SUPABASE_URL+"/rest/v1/jobs-practice?select=*&order=created_at.desc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+const d=await r.json();if(Array.isArray(d)&&d.length)jobs=d;
+document.getElementById("status").textContent="● Live — "+jobs.length+" jobs";
+}catch(e){document.getElementById("status").textContent="Showing demo jobs";}
+render();
+}
+function pill(s){if(s==="Ticket Done")return '<span class="pill done">Ticket Done</span>';if(s==="In Progress")return '<span class="pill prog">In Progress</span>';return '<span class="pill wait">Waiting</span>';}
+function render(){document.getElementById("list").innerHTML="<h3 style='margin:0'>Queue — "+jobs.length+"</h3>"+jobs.map(j=>`<div class="job"><h3>#${j.id} — ${j.title} ${pill(j.status)}</h3><p>${j.description||""} • ${j.sender||""}</p><div style="display:flex;gap:6px"><button onclick="setStatus(${j.id},'Waiting')">Waiting</button><button onclick="setStatus(${j.id},'In Progress')">In Progress</button><button onclick="setStatus(${j.id},'Ticket Done')">✅ Ticket Done</button></div></div>`).join("");}
+async function addJob(){const title=document.getElementById("title").value.trim();const description=document.getElementById("desc").value.trim();const sender=document.getElementById("name").value.trim()||"Customer";if(!title){alert("Type job title");return;}if(SUPABASE_URL.includes("PASTE")){jobs.unshift({id:Date.now(),title,description,sender,status:"Waiting"});render();document.getElementById("title").value="";document.getElementById("desc").value="";return;}try{await fetch(SUPABASE_URL+"/rest/v1/jobs-practice",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title,description,sender,status:"Waiting"})});document.getElementById("title").value="";document.getElementById("desc").value="";loadJobs();}catch(e){alert("Check Supabase RLS");}}
+async function setStatus(id,status){const j=jobs.find(x=>String(x.id)===String(id));if(j)j.status=status;render();if(SUPABASE_URL.includes("PASTE"))return;try{
