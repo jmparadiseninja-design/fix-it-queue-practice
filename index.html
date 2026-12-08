@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix-It Queue - Practice</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
+.top{background:#111827;padding:10px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.wheel{width:52px;height:52px;border-radius:50%;background:#0ea5e9;border:3px solid #22d3ee;font-size:24px;cursor:pointer;flex-shrink:0}
+.wheel.spin{animation:spin 0.8s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top h1{font-size:18px;margin:0} .top p{margin:2px 0 0;color:#9ca3af;font-size:12px}
+.pill{background:#22c55e;color:#000;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:20px}
+.stats{display:flex;gap:8px;padding:10px 14px}
+.stat{flex:1;background:#1f2937;border-radius:10px;padding:10px;text-align:center}
+.stat b{font-size:18px;display:block} .stat span{font-size:11px;color:#9ca3af}
+.main{padding:0 14px 20px;max-width:900px;margin:0 auto}
+.card{background:#1f2937;border-radius:14px;padding:14px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 10px;color:#22d3ee}
+label{font-size:12px;color:#d1d5db} input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border-radius:8px;border:1px solid #374151;background:#111827;color:#fff;font-size:14px}
+.row{display:flex;gap:10px} .row>div{flex:1}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
+.btn-blue{background:#0ea5e9;color:#fff} .btn-green{background:#22c55e;color:#000} .btn-dark{background:#374151;color:#fff}
+.media-btns{display:flex;gap:8px} .media-btns label{flex:1;background:#374151;text-align:center;padding:10px;border-radius:10px;cursor:pointer;font-size:13px}
+#preview img,#preview video{width:100%;border-radius:10px;margin-top:8px}
+.job{background:#111827;border:1px solid #374151;border-radius:12px;padding:12px;margin:10px 0}
+.job b{font-size:14px} .job p{font-size:13px;color:#d1d5db;margin:6px 0}
+.badge{font-size:11px;font-weight:bold;padding:3px 8px;border-radius:20px}
+.emergency{background:#7f1d1d;color:#fecaca} .standard{background:#78350f;color:#fde68a} .done{background:#14532d;color:#bbf7d0}
+.footer{text-align:center;color:#9ca3af;font-size:12px;padding:10px} .footer a{color:#22d3ee}
+</style>
+</head>
+<body>
+<div class="top">
+<button class="wheel" id="wheelBtn" onclick="spinWheel()">🛞</button>
+<div><h1>Fix-It Queue <span class="pill">FREE ESTIMATE</span></h1><p>Take Photo → Get Estimate → Book • Practice</p></div>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="cWaiting">0</b><span>Waiting</span></div>
+<div class="stat"><b id="cProgress">0</b><span>In Progress</span></div>
+<div class="stat"><b id="cDone">0</b><span>Done</span></div>
+</div>
+
+<div class="main">
+<div class="card"><h2>1. CUSTOMER - Who is sending</h2>
+<label>Customer Name</label><input id="custName" placeholder="e.g. Jayson M.">
+<div class="row"><div><label>Email</label><input id="custEmail" placeholder="you@email.com"></div><div><label>Phone</label><input id="custPhone" placeholder="416-000-0000"></div></div>
+</div>
+
+<div class="card"><h2>2. OWNER / RECEIVER - Who gets it</h2>
+<label>Owner Name</label><input id="ownerName" value="Jayson Marayag">
+<label>Receiver Email</label><input id="ownerEmail" placeholder="owner@email.com">
+</div>
+
+<div class="card"><h2>3. JOB DETAILS</h2>
+<div class="row"><div><label>Priority</label><select id="priority"><option>Standard</option><option>Emergency</option></select></div><div><label>City</label><input id="city" placeholder="Brampton / Vaughan"></div></div>
+<label>Problem - What needs fixing?</label><textarea id="problem" rows="3" placeholder="e.g. Fix my tap, it is leaking"></textarea>
+</div>
+
+<div class="card"><h2>4. PHOTO / VIDEO</h2>
+<div class="media-btns">
+<label>📷 Take Photo<input type="file" id="takePhoto" accept="image/*" capture="camera" hidden></label>
+<label>🖼️ Gallery<input type="file" id="gallery" accept="image/*" hidden></label>
+<label>🎥 Video<input type="file" id="videoFile" accept="video/*" capture="camcorder" hidden></label>
+</div><div id="preview"></div>
+</div>
+
+<div class="card"><h2>5. ESTIMATE + ADD</h2>
+<button class="btn btn-blue" onclick="doEstimate()">Press Estimate</button>
+<div id="estimateBox" style="text-align:center;font-size:20px;font-weight:bold;margin:12px 0;color:#22c55e">Press Estimate to see price</div>
+<button class="btn btn-green" onclick="addJob()">ADD - Send Ticket 🛞</button>
+<p style="font-size:11px;color:#9ca3af;text-align:center">Estimate is starting only, not final. Final price after seeing photo/video.</p>
+</div>
+
+<div class="card"><h2>6. QUEUE FEED - Customer → Owner</h2><div id="feed">Loading...</div></div>
+</div>
+
+<div class="footer">SupaFlow Complete • Fix-It Queue • Practice<br><a href="universal.html">Open Universal Version →</a></div>
+
+<script>
+const SUPABASE_URL = "https://xypzrkcocsfypvngjczz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_T7PM84Ja0lSqslzzzzzLlg_doWck9kI";
+const TABLE = "jobs-practice";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function spinWheel(){ const w=document.getElementById('wheelBtn'); w.classList.remove('spin'); void w.offsetWidth; w.classList.add('spin'); }
+function doEstimate(){ document.getElementById('estimateBox').textContent = "$80 - $120 - Starting Estimate"; }
+
+function showPreview(file){
+  const p=document.getElementById('preview'); p.innerHTML="";
+  if(!file) return; const url=URL.createObjectURL(file);
+  if(file.type.startsWith('video')){ p.innerHTML='<video controls src="'+url+'"></video>'; }
+  else{ p.innerHTML='<img src="'+url+'">'; }
+}
+document.getElementById('takePhoto').addEventListener('change',e=>showPreview(e.target.files[0]));
+document.getElementById('gallery').addEventListener('change',e=>showPreview(e.target.files[0]));
+document.getElementById('videoFile').addEventListener('change',e=>showPreview(e.target.files[0]));
+
+async function addJob(){
+  spinWheel();
+  const name=document.getElementById('custName').value || "Jayson Live";
+  const email=document.getElementById('custEmail').value || "";
+  const phone=document.getElementById('custPhone').value || "";
+  const owner_name=document.getElementById('ownerName').value || "Jayson Marayag";
+  const owner_email=document.getElementById('ownerEmail').value || "";
+  const city=document.getElementById('city').value || "";
+  const problem=document.getElementById('problem').value || "Test cabinet - practice";
+  const priority=document.getElementById('priority').value || "Standard";
+  const {error}=await sb.from(TABLE).insert([{name,email,phone,owner_name,owner_email,city,problem,priority,estimate:"$80 - $120",status:"Waiting"}]);
+  if(error){ alert("Error: "+error.message); return; }
+  alert("Ticket Sent! Check Supabase > "+TABLE);
+  document.getElementById('problem').value="";
+  loadJobs();
+}
+
+async function loadJobs(){
+  const {data,error}=await sb.from(TABLE).select('*').order('created_at',{ascending:false});
+  if(error){ document.getElementById('feed').textContent="Error: "+error.message; return; }
+  let w=0,p=0,d=0; let html="";
+  (data||[]).forEach(j=>{
+    if(j.status==="Waiting") w++; if(j.status==="In Progress") p++; if(j.status==="Done") d++;
+    const cls=j.status==="Done"?"done":(j.priority==="Emergency"?"emergency":"standard");
+    const badge=j.status==="Done"?"Done":j.priority;
+    html+='<div class="job"><b>'+(j.name||"Customer")+'</b> → '+(j.owner_name||"Owner")+' <span class="badge '+cls+'">'+badge+' • '+j.status+'</span><p>'+(j.problem||"")+'</p><p style="color:#9ca3af;font-size:11px">'+(j.city||"")+' • '+(j.created_at||"")+'</p>';
+    if(j.status!=="Done"){ html+='<button class="btn btn-dark" onclick="setStatus('+j.id+',\''+(j.status==="Waiting"?"In Progress":"Done")+'\')">Tap Done ✓ - Next: '+(j.status==="Waiting"?"In Progress":"Done")+'</button>'; }
+    html+='</div>';
+  });
+  document.getElementById('cWaiting').textContent=w;
+  document.getElementById('cProgress').textContent=p;
+  document.getElementById('cDone').textContent=d;
+  document.getElementById('feed').innerHTML=html||"No jobs yet. Add one above.";
+}
+async function setStatus(id,next){ await sb.from(TABLE).update({status:next}).eq('id',id); loadJobs(); }
+loadJobs();
+</script>
+</body>
+</html>
