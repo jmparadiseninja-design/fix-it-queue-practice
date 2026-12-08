@@ -1,54 +1,184 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fix-It Queue Mini</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fix-It Queue</title>
 <style>
-body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px}
-.wrap{max-width:600px;margin:0 auto}
-h1{font-size:32px;margin:0}h1 span{font-size:13px;color:#cbd5e1;display:block;font-weight:400}
-.card{background:#fff;color:#111;border-radius:12px;padding:12px;margin:10px 0}
-input,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
-button{padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
-.btn{background:#0ea5e9;color:#fff;width:100%}
-.job{border-top:1px solid #e2e8f0;padding:10px 0}.job h3{margin:0;font-size:16px}.job p{margin:4px 0;color:#475569;font-size:13px}
-.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
-.wait{background:#fef3c7}.prog{background:#dbeafe}.done{background:#dcfce7}
+*{box-sizing:border-box;max-width:100%}
+html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;background:#050814;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#22d3ee}
+.main{width:100%;max-width:1100px;margin:0 auto;padding:12px}
+.top{background:linear-gradient(90deg,#0F1B2D,#1B1145,#0F1B2D);border:1px solid #1E2A4A;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.wheel-btn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#0B1226;border:1px solid #22d3ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(34,211,238,.45);padding:0}
+.wheel{width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%, #000 0 22%, transparent 23%), repeating-conic-gradient(from 0deg, #e8f6ff 0deg 4deg, transparent 4deg 14deg);border:2px solid #cbd5e1;animation:idleSpin 6s linear infinite}
+.wheel::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #facc15;transform:rotate(25deg) scaleX(1.6);opacity:.9}
+.wheel-btn span{font-size:8px;letter-spacing:1px;color:#a5f3fc;margin-top:1px}
+.wheel-btn.spinning .wheel{animation:fastSpin .6s linear infinite;box-shadow:0 0 18px #22d3ee}
+@keyframes idleSpin{to{transform:rotate(360deg)}}
+@keyframes fastSpin{to{transform:rotate(360deg)}}
+.top-text{flex:1;min-width:0}
+.top-label{font-size:10px;letter-spacing:1.5px;color:#94a3b8;font-family:ui-monospace,monospace}
+h1{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.05}
+.sub{font-size:13px;color:#cbd5e1;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #22d3ee;color:#a5f3fc;margin-top:5px}
+.pill.green{border-color:#22c55e;color:#bbf7d0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:#0B1226;border:1px solid #1E2A4A;border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:19px;font-family:ui-monospace,monospace}
+.stat span{font-size:10px;letter-spacing:1px;color:#94a3b8}
+.card{background:#0B1226;border:1px solid #1E2A4A;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card h2{font-size:16px;margin:0 0 8px}
+label{font-size:13px;color:#cbd5e1;display:block;margin:10px 0 4px}
+input,textarea,select{width:100%;background:#0F1833;border:1px solid #243356;color:#fff;border-radius:12px;padding:12px;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px}
+.btn-est{background:linear-gradient(90deg,#22d3ee,#7c3aed);color:#fff;box-shadow:0 0 18px rgba(34,211,238,.45)}
+.btn-add{background:#0F1B2D;color:#fff;border:1px solid #22c55e;box-shadow:0 0 10px rgba(34,197,94,.25)}
+.btn-photo{background:#111C38;color:#e2e8f0;border:1px solid #334155}
+.estimate{display:none;margin-top:12px;background:#071223;border:1px solid #22d3ee;border-radius:12px;padding:12px;text-align:center}
+.estimate b{font-size:26px;color:#22d3ee;font-family:ui-monospace,monospace}
+.estimate p{font-size:13px;color:#cbd5e1;margin:6px 0 0}
+.ticket-msg{display:none;margin-top:8px;text-align:center;color:#bbf7d0;font-weight:700;font-size:14px}
+.queue{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.job{background:#0B1226;border:1px solid #1E2A4A;border-left:6px solid #facc15;border-radius:14px;padding:12px}
+.job.emergency{border-left-color:#C81E1E}
+.job.done{border-left-color:#22c55e;opacity:.92}
+.job h3{margin:0 0 4px;font-size:16px}
+.job p{margin:4px 0;color:#cbd5e1;font-size:14px;line-height:1.4}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;margin:4px 4px 0 0}
+.tag.emergency{background:#C81E1E;color:#fff}
+.tag.standard{background:#facc15;color:#111}
+.tag.done{background:#22c55e;color:#071223}
+.tag.waiting{background:#334155;color:#fff}
+.tag.progress{background:#7c3aed;color:#fff}
+.done-btn{margin-top:10px;width:100%;background:#22c55e;color:#071223;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}
+.footer{text-align:center;color:#64748b;font-size:12px;margin:14px 0 6px;font-family:ui-monospace,monospace}
+@media(max-width:600px){.main{padding:10px}.row,.queue{grid-template-columns:1fr}.sub{white-space:normal}.wheel-btn{width:46px;height:46px}.stats{gap:6px}}
+@media(min-width:601px) and (max-width:1023px){.main{padding:16px}.queue{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.main{padding:18px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>🔧 Fix-It Queue<span>Post a job. Get a ticket. Get it fixed.</span></h1>
-<p style="font-size:12px;color:#cbd5e1">Waiting → In Progress → Ticket Done</p>
-<p id="status" style="font-size:12px">Loading...</p>
-<div class="card">
-<input id="title" placeholder="Job title — ex: Leaky faucet">
-<textarea id="desc" rows="2" placeholder="What needs fixing?"></textarea>
-<input id="name" placeholder="Your name">
- <input id="photo" type="file" accept="image/*,video/*" capture="environment" style="background:#fff;padding:8px"> 
-<button class="btn" onclick="addJob()">+ Add Job — Get Ticket</button>
-</div>
-<div class="card" id="list"></div>
+<div class="main">
+  <div class="top">
+    <button class="wheel-btn" id="wheelBtn" title="Send ticket - tap wheel">
+      <div class="wheel" id="wheel"></div><span>SEND</span>
+    </button>
+    <div class="top-text">
+      <div class="top-label">FIX-IT QUEUE // COMMAND CENTER</div>
+      <h1>Fix-It Queue</h1>
+      <p class="sub">Post a job with photo. Get a ticket. Get it fixed.</p>
+      <span class="pill">● SYSTEM ONLINE</span>
+      <span class="pill green">FREE ESTIMATE</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="cWaiting">0</b><span>WAITING</span></div>
+    <div class="stat"><b id="cProgress">0</b><span>IN PROGRESS</span></div>
+    <div class="stat"><b id="cDone">0</b><span>TICKET DONE</span></div>
+  </div>
+  <div class="card">
+    <h2>📸 Post a Job — 1. Photo 2. Problem 3. Press Estimate</h2>
+    <label>Your first name + initial only (example: Jayson M.)</label>
+    <input id="name" placeholder="First name + initial">
+    <label>Phone (for handyman only)</label>
+    <input id="phone" placeholder="416 000 0000">
+    <div class="row">
+      <div><label>Priority</label>
+        <select id="priority"><option value="Standard">🟡 Standard</option><option value="Emergency">🔴 Emergency — darker red</option></select>
+      </div>
+      <div><label>City</label>
+        <select id="city"><option>Brampton</option><option>Vaughan</option><option>Toronto</option><option>Mississauga</option></select>
+      </div>
+    </div>
+    <label>What needs fixing?</label>
+    <textarea id="problem" rows="3" placeholder="Example: Kitchen tap leaking, door won't close..."></textarea>
+    <label>Photo (optional)</label>
+    <input type="file" id="photo" accept="image/*" style="display:none">
+    <button class="btn btn-photo" onclick="document.getElementById('photo').click()">🖼️ Choose from Gallery</button>
+    <div id="photoName" style="font-size:12px;color:#94a3b8;margin-top:6px"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-est" id="estimateBtn">✨ Press Estimate — Get Free Starting Estimate</button>
+    <div class="estimate" id="estimateBox"><div style="font-size:12px;letter-spacing:1px">FREE STARTING ESTIMATE</div><b>$80 - $120</b><p>Starting estimate only. Not exact / final price. Final price may change after on-site check for hidden damage / safety. If too high, call Jayson or we suggest another affordable handyman in community.</p></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-add" id="addBtn">🎟️ Send Ticket — Add Job to Queue</button>
+    <div class="ticket-msg" id="ticketMsg">TICKET SENT ✓ — Wheel spun!</div>
+    <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0">No estimate fee. No waiting for visit. Light jobs only — not licensed for plumbing / electrical.</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>📋 Queue Feed — Tap Job → Tap Done</h2>
+    <div id="queueList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <div id="emptyMsg" style="color:#94a3b8;font-size:14px;text-align:center;padding:12px">No jobs yet. Post your first job above.</div>
+  </div>
+  <div class="footer">SUPAFLOW COMPLETE • FIX-IT QUEUE • FREE STARTING ESTIMATE • DEMO — REAL VERSION BUILT DEC 10</div>
 </div>
 <script>
-const SUPABASE_URL="https://cxutfydvzjwczlkwxvux.supabase.co";
-const SUPABASE_KEY="sb_publishable_rcDF3LRfkpuyFUGyyJy5eA_IrU4aMtq";
-let jobs=[
-{id:1,title:"Leaky kitchen faucet",description:"Drips all night",status:"Waiting",sender:"Maria"},
-{id:2,title:"Light switch not working",description:"Living room",status:"In Progress",sender:"Angel"},
-{id:3,title:"Door handle loose",description:"Wobbles",status:"Ticket Done",sender:"Emily"}
+const SUPABASE_URL = "https://cxutfydvzjwczlkwxvux.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rcDF3LRfkpuyFUGyyJy5eA_IrU4aMtq";
+const TABLE = "jobs";
+let jobs = [
+  {name:"Jhon C.", city:"Vaughan", problem:"Fix kitchen cabinet door", priority:"Standard", status:"Waiting"},
+  {name:"Angelyn S.", city:"Brampton", problem:"Patch small wall hole", priority:"Emergency", status:"In Progress"}
 ];
-async function loadJobs(){
-if(SUPABASE_URL.includes("PASTE")){document.getElementById("status").textContent="Demo mode — paste your Supabase keys at top";render();return;}
-try{
-const r=await fetch(SUPABASE_URL+"/rest/v1/jobs-practice?select=*&order=created_at.desc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-const d=await r.json();if(Array.isArray(d)&&d.length)jobs=d;
-document.getElementById("status").textContent="● Live — "+jobs.length+" jobs";
-}catch(e){document.getElementById("status").textContent="Showing demo jobs";}
-render();
+document.getElementById('photo').addEventListener('change', e=>{
+  if(e.target.files[0]) document.getElementById('photoName').textContent = "Photo chosen: " + e.target.files[0].name;
+});
+function spinWheel(){
+  const btn = document.getElementById('wheelBtn');
+  btn.classList.add('spinning');
+  const msg = document.getElementById('ticketMsg');
+  msg.style.display='block';
+  setTimeout(()=>{ btn.classList.remove('spinning'); msg.style.display='none'; }, 2000);
 }
-function pill(s){if(s==="Ticket Done")return '<span class="pill done">Ticket Done</span>';if(s==="In Progress")return '<span class="pill prog">In Progress</span>';return '<span class="pill wait">Waiting</span>';}
-function render(){document.getElementById("list").innerHTML="<h3 style='margin:0'>Queue — "+jobs.length+"</h3>"+jobs.map(j=>`<div class="job"><h3>#${j.id} — ${j.title} ${pill(j.status)}</h3><p>${j.description||""} • ${j.sender||""}</p><div style="display:flex;gap:6px"><button onclick="setStatus(${j.id},'Waiting')">Waiting</button><button onclick="setStatus(${j.id},'In Progress')">In Progress</button><button onclick="setStatus(${j.id},'Ticket Done')">✅ Ticket Done</button></div></div>`).join("");}
-async function addJob(){const title=document.getElementById("title").value.trim();const description=document.getElementById("desc").value.trim();const sender=document.getElementById("name").value.trim()||"Customer";if(!title){alert("Type job title");return;}if(SUPABASE_URL.includes("PASTE")){jobs.unshift({id:Date.now(),title,description,sender,status:"Waiting"});render();document.getElementById("title").value="";document.getElementById("desc").value="";return;}try{await fetch(SUPABASE_URL+"/rest/v1/jobs-practice",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({title,description,sender,status:"Waiting"})});document.getElementById("title").value="";document.getElementById("desc").value="";loadJobs();}catch(e){alert("Check Supabase RLS");}}
-async function setStatus(id,status){const j=jobs.find(x=>String(x.id)===String(id));if(j)j.status=status;render();if(SUPABASE_URL.includes("PASTE"))return;try{
+function render(){
+  const list = document.getElementById('queueList');
+  const empty = document.getElementById('emptyMsg');
+  list.innerHTML = "";
+  let w=0,p=0,d=0;
+  jobs.forEach((j,idx)=>{
+    if(j.status==="Waiting") w++;
+    if(j.status==="In Progress") p++;
+    if(j.status==="Done") d++;
+    const div = document.createElement('div');
+    div.className = "job " + (j.priority==="Emergency" ? "emergency" : j.status==="Done" ? "done" : "");
+    div.innerHTML = `<h3>${j.name} — ${j.city}</h3>
+      <p>${j.problem}</p>
+      <span class="tag ${j.priority==="Emergency" ? "emergency" : "standard"}">${j.priority==="Emergency" ? "⚠️ EMERGENCY" : "● STANDARD"}</span>
+      <span class="tag ${j.status==="Waiting" ? "waiting" : j.status==="In Progress" ? "progress" : "done"}">${j.status==="Waiting" ? "⏳ WAITING" : j.status==="In Progress" ? "🔧 IN PROGRESS" : "✓ TICKET DONE"}</span>
+      ${j.status!=="Done" ? `<button class="done-btn" onclick="markDone(${idx})">Tap Done ✓</button>` : `<p style="color:#bbf7d0">Ticket closed. Not actual job done.</p>`}`;
+    list.appendChild(div);
+  });
+  document.getElementById('cWaiting').textContent = w;
+  document.getElementById('cProgress').textContent = p;
+  document.getElementById('cDone').textContent = d;
+  empty.style.display = jobs.length ? "none" : "block";
+  if(window.innerWidth<=600){ list.style.gridTemplateColumns="1fr"; }
+}
+function markDone(i){
+  if(jobs[i].status==="Waiting") jobs[i].status="In Progress";
+  else jobs[i].status="Done";
+  render();
+  try{ if(SUPABASE_URL.startsWith("http")){ fetch(SUPABASE_URL+"/rest/v1/"+TABLE, {method:"POST", headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body: JSON.stringify({name:jobs[i].name, problem:jobs[i].problem, status:jobs[i].status})}).catch(()=>{}); } }catch(e){}
+}
+document.getElementById('estimateBtn').addEventListener('click', ()=>{
+  document.getElementById('estimateBox').style.display='block';
+  document.getElementById('estimateBox').scrollIntoView({behavior:"smooth", block:"center"});
+});
+function sendTicket(){
+  const name = document.getElementById('name').value.trim() || "Guest";
+  const problem = document.getElementById('problem').value.trim() || "General fix-it job";
+  const priority = document.getElementById('priority').value;
+  const city = document.getElementById('city').value;
+  jobs.unshift({name:name, city:city, problem:problem, priority:priority, status:"Waiting"});
+  spinWheel();
+  render();
+  document.getElementById('estimateBox').style.display='block';
+}
+document.getElementById('addBtn').addEventListener('click', sendTicket);
+document.getElementById('wheelBtn').addEventListener('click', sendTicket);
+render();
+</script>
+</body>
+</html>
