@@ -7,7 +7,6 @@
 <style>
 *{box-sizing:border-box;max-width:100%}
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;background:#050814;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-a{color:#22d3ee}
 .main{width:100%;max-width:1100px;margin:0 auto;padding:12px}
 .top{background:linear-gradient(90deg,#0F1B2D,#1B1145,#0F1B2D);border:1px solid #1E2A4A;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center}
 .wheel-btn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#0B1226;border:1px solid #22d3ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(34,211,238,.45);padding:0}
@@ -20,7 +19,7 @@ a{color:#22d3ee}
 .top-text{flex:1;min-width:0}
 .top-label{font-size:10px;letter-spacing:1.5px;color:#94a3b8;font-family:ui-monospace,monospace}
 h1{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.05}
-.sub{font-size:13px;color:#cbd5e1;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:#cbd5e1;margin:2px 0 0}
 .pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #22d3ee;color:#a5f3fc;margin-top:5px}
 .pill.green{border-color:#22c55e;color:#bbf7d0}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
@@ -29,22 +28,21 @@ h1{margin:2px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.05}
 .stat span{font-size:10px;letter-spacing:1px;color:#94a3b8}
 .card{background:#0B1226;border:1px solid #1E2A4A;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .card h2{font-size:16px;margin:0 0 8px}
+.section{font-size:12px;letter-spacing:1px;color:#22d3ee;margin:14px 0 2px;font-weight:800}
 label{font-size:13px;color:#cbd5e1;display:block;margin:10px 0 4px}
 input,textarea,select{width:100%;background:#0F1833;border:1px solid #243356;color:#fff;border-radius:12px;padding:12px;font-size:16px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.25)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800;cursor:pointer;min-height:52px}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;min-height:52px}
 .btn-est{background:linear-gradient(90deg,#22d3ee,#7c3aed);color:#fff;box-shadow:0 0 18px rgba(34,211,238,.45)}
-.btn-add{background:#0F1B2D;color:#fff;border:1px solid #22c55e;box-shadow:0 0 10px rgba(34,197,94,.25)}
-.btn-photo{background:#111C38;color:#e2e8f0;border:1px solid #334155}
+.btn-add{background:#0F1B2D;color:#fff;border:1px solid #22c55e}
+.btn-media{background:#111C38;color:#e2e8f0;border:1px solid #334155;padding:12px;font-size:14px}
 .estimate{display:none;margin-top:12px;background:#071223;border:1px solid #22d3ee;border-radius:12px;padding:12px;text-align:center}
 .estimate b{font-size:26px;color:#22d3ee;font-family:ui-monospace,monospace}
 .estimate p{font-size:13px;color:#cbd5e1;margin:6px 0 0}
-.ticket-msg{display:none;margin-top:8px;text-align:center;color:#bbf7d0;font-weight:700;font-size:14px}
-.queue{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ticket-msg{display:none;margin-top:8px;text-align:center;color:#bbf7d0;font-weight:700}
 .job{background:#0B1226;border:1px solid #1E2A4A;border-left:6px solid #facc15;border-radius:14px;padding:12px}
 .job.emergency{border-left-color:#C81E1E}
-.job.done{border-left-color:#22c55e;opacity:.92}
+.job.done{border-left-color:#22c55e}
 .job h3{margin:0 0 4px;font-size:16px}
 .job p{margin:4px 0;color:#cbd5e1;font-size:14px;line-height:1.4}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;margin:4px 4px 0 0}
@@ -54,127 +52,107 @@ input:focus,textarea:focus,select:focus{border-color:#22d3ee;box-shadow:0 0 0 2p
 .tag.waiting{background:#334155;color:#fff}
 .tag.progress{background:#7c3aed;color:#fff}
 .done-btn{margin-top:10px;width:100%;background:#22c55e;color:#071223;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}
-.footer{text-align:center;color:#64748b;font-size:12px;margin:14px 0 6px;font-family:ui-monospace,monospace}
-@media(max-width:600px){.main{padding:10px}.row,.queue{grid-template-columns:1fr}.sub{white-space:normal}.wheel-btn{width:46px;height:46px}.stats{gap:6px}}
-@media(min-width:601px) and (max-width:1023px){.main{padding:16px}.queue{grid-template-columns:1fr 1fr}}
-@media(min-width:1024px){.main{padding:18px}}
+.footer{text-align:center;color:#64748b;font-size:12px;margin:14px 0 6px}
+img#photoPreview, video#videoPreview{width:100%;border-radius:12px;margin-top:8px;display:none;border:1px solid #334155}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="main">
   <div class="top">
-    <button class="wheel-btn" id="wheelBtn" title="Send ticket - tap wheel">
-      <div class="wheel" id="wheel"></div><span>SEND</span>
-    </button>
-    <div class="top-text">
-      <div class="top-label">FIX-IT QUEUE // COMMAND CENTER</div>
-      <h1>Fix-It Queue</h1>
-      <p class="sub">Post a job with photo. Get a ticket. Get it fixed.</p>
-      <span class="pill">● SYSTEM ONLINE</span>
-      <span class="pill green">FREE ESTIMATE</span>
-    </div>
+    <button class="wheel-btn" id="wheelBtn"><div class="wheel"></div><span>SEND</span></button>
+    <div class="top-text"><div class="top-label">FIX-IT QUEUE // COMMAND CENTER</div><h1>Fix-It Queue</h1><p class="sub">Post a job with photo. Get a ticket. Get it fixed.</p><span class="pill">● SYSTEM ONLINE</span> <span class="pill green">FREE ESTIMATE</span></div>
   </div>
-  <div class="stats">
-    <div class="stat"><b id="cWaiting">0</b><span>WAITING</span></div>
-    <div class="stat"><b id="cProgress">0</b><span>IN PROGRESS</span></div>
-    <div class="stat"><b id="cDone">0</b><span>TICKET DONE</span></div>
-  </div>
+  <div class="stats"><div class="stat"><b id="cWaiting">0</b><span>WAITING</span></div><div class="stat"><b id="cProgress">0</b><span>IN PROGRESS</span></div><div class="stat"><b id="cDone">0</b><span>TICKET DONE</span></div></div>
+
   <div class="card">
-    <h2>📸 Post a Job — 1. Photo 2. Problem 3. Press Estimate</h2>
-    <label>Your first name + initial only (example: Jayson M.)</label>
-    <input id="name" placeholder="First name + initial">
-    <label>Phone (for handyman only)</label>
-    <input id="phone" placeholder="416 000 0000">
-    <div class="row">
-      <div><label>Priority</label>
-        <select id="priority"><option value="Standard">🟡 Standard</option><option value="Emergency">🔴 Emergency — darker red</option></select>
-      </div>
-      <div><label>City</label>
-        <select id="city"><option>Brampton</option><option>Vaughan</option><option>Toronto</option><option>Mississauga</option></select>
-      </div>
+    <h2>📸 Post a Job — Photo / Video → Estimate → Ticket</h2>
+
+    <div class="section">👤 CUSTOMER — WHO IS SENDING</div>
+    <label>Customer Name — first name + initial only</label>
+    <input id="custName" placeholder="Example: Jayson M.">
+    <div class="row"><div><label>Customer Email</label><input id="custEmail" placeholder="customer@email.com"></div><div><label>Customer Phone</label><input id="custPhone" placeholder="416 000 0000"></div></div>
+
+    <div class="section">🧑‍🔧 OWNER / RECEIVER — WHO GETS IT</div>
+    <div class="row"><div><label>Owner Name</label><input id="ownerName" value="Jayson - JM Paradise"></div><div><label>Receiver Email (handyman)</label><input id="ownerEmail" value="jmparadiseninja@gmail.com"></div></div>
+    <label>Receiver Phone</label><input id="ownerPhone" value="416 878 2628" readonly style="color:#94a3b8">
+
+    <div class="section">🛠️ JOB DETAILS</div>
+    <div class="row"><div><label>Priority</label><select id="priority"><option value="Standard">🟡 Standard</option><option value="Emergency">🔴 Emergency</option></select></div><div><label>City</label><select id="city"><option>Brampton</option><option>Vaughan</option><option>Toronto</option><option>Mississauga</option></select></div></div>
+    <label>What needs fixing?</label><textarea id="problem" rows="3" placeholder="Example: Kitchen tap leaking..."></textarea>
+
+    <div class="section">📷 PHOTO / 🎥 VIDEO — 3 WAYS</div>
+    <div class="row" style="grid-template-columns:1fr 1fr 1fr">
+      <button class="btn btn-media" onclick="document.getElementById('camInput').click()">📷 Take Photo<br><small>Camera</small></button>
+      <button class="btn btn-media" onclick="document.getElementById('galInput').click()">🖼️ Photo<br><small>Gallery</small></button>
+      <button class="btn btn-media" onclick="document.getElementById('vidInput').click()">🎥 Record Video<br><small>Video</small></button>
     </div>
-    <label>What needs fixing?</label>
-    <textarea id="problem" rows="3" placeholder="Example: Kitchen tap leaking, door won't close..."></textarea>
-    <label>Photo (optional)</label>
-    <input type="file" id="photo" accept="image/*" style="display:none">
-    <button class="btn btn-photo" onclick="document.getElementById('photo').click()">🖼️ Choose from Gallery</button>
-    <div id="photoName" style="font-size:12px;color:#94a3b8;margin-top:6px"></div>
-    <div style="height:10px"></div>
+    <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="galInput" accept="image/*" style="display:none">
+    <input type="file" id="vidInput" accept="video/*" capture="environment" style="display:none">
+    <div id="mediaName" style="font-size:12px;color:#94a3b8;margin-top:6px">No photo / video yet.</div>
+    <img id="photoPreview"><video id="videoPreview" controls></video>
+
+    <div style="height:12px"></div>
     <button class="btn btn-est" id="estimateBtn">✨ Press Estimate — Get Free Starting Estimate</button>
-    <div class="estimate" id="estimateBox"><div style="font-size:12px;letter-spacing:1px">FREE STARTING ESTIMATE</div><b>$80 - $120</b><p>Starting estimate only. Not exact / final price. Final price may change after on-site check for hidden damage / safety. If too high, call Jayson or we suggest another affordable handyman in community.</p></div>
+    <div class="estimate" id="estimateBox"><div style="font-size:12px">FREE STARTING ESTIMATE</div><b>$80 - $120</b><p>Starting estimate only. Not exact / final price. Final price may change after on-site check for hidden damage / safety.</p></div>
     <div style="height:10px"></div>
-    <button class="btn btn-add" id="addBtn">🎟️ Send Ticket — Add Job to Queue</button>
-    <div class="ticket-msg" id="ticketMsg">TICKET SENT ✓ — Wheel spun!</div>
-    <p style="font-size:12px;color:#94a3b8;text-align:center;margin:8px 0 0">No estimate fee. No waiting for visit. Light jobs only — not licensed for plumbing / electrical.</p>
+    <button class="btn btn-add" id="addBtn">🎟️ ADD — Send Ticket to Owner</button>
+    <div class="ticket-msg" id="ticketMsg">TICKET SENT ✓ — Wheel spun! Saved to Queue.</div>
+    <p style="font-size:12px;color:#94a3b8;text-align:center">Light jobs only — not licensed for plumbing / electrical. No estimate fee.</p>
   </div>
+
   <div class="card" style="margin-top:12px">
-    <h2>📋 Queue Feed — Tap Job → Tap Done</h2>
+    <h2>📋 Queue Feed — Customer → Owner</h2>
     <div id="queueList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
-    <div id="emptyMsg" style="color:#94a3b8;font-size:14px;text-align:center;padding:12px">No jobs yet. Post your first job above.</div>
+    <div id="emptyMsg" style="color:#94a3b8;text-align:center;padding:12px">No jobs yet.</div>
   </div>
-  <div class="footer">SUPAFLOW COMPLETE • FIX-IT QUEUE • FREE STARTING ESTIMATE • DEMO — REAL VERSION BUILT DEC 10</div>
+  <div class="footer">SUPAFLOW COMPLETE • FIX-IT QUEUE • FREE STARTING ESTIMATE</div>
 </div>
 <script>
 const SUPABASE_URL = "https://cxutfydvzjwczlkwxvux.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rcDF3LRfkpuyFUGyyJy5eA_IrU4aMtq";
-const TABLE = "jobs";
+const TABLE = "jobs-practice";
 let jobs = [
-  {name:"Jhon C.", city:"Vaughan", problem:"Fix kitchen cabinet door", priority:"Standard", status:"Waiting"},
-  {name:"Angelyn S.", city:"Brampton", problem:"Patch small wall hole", priority:"Emergency", status:"In Progress"}
+  {cust:"Jhon C.", email:"jhon@email.com", phone:"437 000 0000", owner:"Jayson - JM Paradise", ownerEmail:"jmparadiseninja@gmail.com", city:"Vaughan", problem:"Fix kitchen cabinet door", priority:"Standard", status:"Waiting", media:"No photo"},
+  {cust:"Angelyn S.", email:"angelyn@email.com", phone:"416 000 0000", owner:"Jayson - JM Paradise", ownerEmail:"jmparadiseninja@gmail.com", city:"Brampton", problem:"Patch small wall hole", priority:"Emergency", status:"In Progress", media:"Photo: wall.jpg"}
 ];
-document.getElementById('photo').addEventListener('change', e=>{
-  if(e.target.files[0]) document.getElementById('photoName').textContent = "Photo chosen: " + e.target.files[0].name;
-});
-function spinWheel(){
-  const btn = document.getElementById('wheelBtn');
-  btn.classList.add('spinning');
-  const msg = document.getElementById('ticketMsg');
-  msg.style.display='block';
-  setTimeout(()=>{ btn.classList.remove('spinning'); msg.style.display='none'; }, 2000);
+let currentMedia = "No photo / video";
+function handleFile(input, isVideo){
+  const f = input.files[0]; if(!f) return;
+  currentMedia = (isVideo ? "Video: " : "Photo: ") + f.name;
+  document.getElementById('mediaName').textContent = "Saved: " + currentMedia + " — will show in Queue below.";
+  const url = URL.createObjectURL(f);
+  if(isVideo){ document.getElementById('videoPreview').src=url; document.getElementById('videoPreview').style.display='block'; document.getElementById('photoPreview').style.display='none'; }
+  else { document.getElementById('photoPreview').src=url; document.getElementById('photoPreview').style.display='block'; document.getElementById('videoPreview').style.display='none'; }
 }
+document.getElementById('camInput').addEventListener('change', e=>handleFile(e.target,false));
+document.getElementById('galInput').addEventListener('change', e=>handleFile(e.target,false));
+document.getElementById('vidInput').addEventListener('change', e=>handleFile(e.target,true));
+function spinWheel(){ const b=document.getElementById('wheelBtn'); b.classList.add('spinning'); document.getElementById('ticketMsg').style.display='block'; setTimeout(()=>{b.classList.remove('spinning'); document.getElementById('ticketMsg').style.display='none';},2000); }
 function render(){
-  const list = document.getElementById('queueList');
-  const empty = document.getElementById('emptyMsg');
-  list.innerHTML = "";
-  let w=0,p=0,d=0;
-  jobs.forEach((j,idx)=>{
-    if(j.status==="Waiting") w++;
-    if(j.status==="In Progress") p++;
-    if(j.status==="Done") d++;
-    const div = document.createElement('div');
-    div.className = "job " + (j.priority==="Emergency" ? "emergency" : j.status==="Done" ? "done" : "");
-    div.innerHTML = `<h3>${j.name} — ${j.city}</h3>
-      <p>${j.problem}</p>
-      <span class="tag ${j.priority==="Emergency" ? "emergency" : "standard"}">${j.priority==="Emergency" ? "⚠️ EMERGENCY" : "● STANDARD"}</span>
-      <span class="tag ${j.status==="Waiting" ? "waiting" : j.status==="In Progress" ? "progress" : "done"}">${j.status==="Waiting" ? "⏳ WAITING" : j.status==="In Progress" ? "🔧 IN PROGRESS" : "✓ TICKET DONE"}</span>
-      ${j.status!=="Done" ? `<button class="done-btn" onclick="markDone(${idx})">Tap Done ✓</button>` : `<p style="color:#bbf7d0">Ticket closed. Not actual job done.</p>`}`;
+  const list=document.getElementById('queueList'); list.innerHTML=""; let w=0,p=0,d=0;
+  jobs.forEach((j,idx)=>{ if(j.status==="Waiting")w++; if(j.status==="In Progress")p++; if(j.status==="Done")d++;
+    const div=document.createElement('div'); div.className="job "+(j.priority==="Emergency"?"emergency":j.status==="Done"?"done":"");
+    div.innerHTML=`<h3>${j.cust} — ${j.city}</h3><p>${j.problem}</p><p style="font-size:12px">👤 Customer: ${j.cust} | ${j.email} | ${j.phone}<br>🧑‍🔧 Owner: ${j.owner} | ${j.ownerEmail}<br>📎 ${j.media}</p><span class="tag ${j.priority==="Emergency"?"emergency":"standard"}">${j.priority==="Emergency"?"⚠️ EMERGENCY":"● STANDARD"}</span><span class="tag ${j.status==="Waiting"?"waiting":j.status==="In Progress"?"progress":"done"}">${j.status}</span>${j.status!=="Done"?`<button class="done-btn" onclick="markDone(${idx})">Tap Done ✓</button>`:`<p style="color:#bbf7d0">Ticket closed.</p>`}`;
     list.appendChild(div);
   });
-  document.getElementById('cWaiting').textContent = w;
-  document.getElementById('cProgress').textContent = p;
-  document.getElementById('cDone').textContent = d;
-  empty.style.display = jobs.length ? "none" : "block";
-  if(window.innerWidth<=600){ list.style.gridTemplateColumns="1fr"; }
+  document.getElementById('cWaiting').textContent=w; document.getElementById('cProgress').textContent=p; document.getElementById('cDone').textContent=d;
+  document.getElementById('emptyMsg').style.display=jobs.length?"none":"block";
+  if(window.innerWidth<=600) list.style.gridTemplateColumns="1fr";
 }
-function markDone(i){
-  if(jobs[i].status==="Waiting") jobs[i].status="In Progress";
-  else jobs[i].status="Done";
-  render();
-  try{ if(SUPABASE_URL.startsWith("http")){ fetch(SUPABASE_URL+"/rest/v1/"+TABLE, {method:"POST", headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body: JSON.stringify({name:jobs[i].name, problem:jobs[i].problem, status:jobs[i].status})}).catch(()=>{}); } }catch(e){}
-}
-document.getElementById('estimateBtn').addEventListener('click', ()=>{
-  document.getElementById('estimateBox').style.display='block';
-  document.getElementById('estimateBox').scrollIntoView({behavior:"smooth", block:"center"});
-});
+function markDone(i){ if(jobs[i].status==="Waiting") jobs[i].status="In Progress"; else jobs[i].status="Done"; render(); }
+document.getElementById('estimateBtn').addEventListener('click', ()=>{ document.getElementById('estimateBox').style.display='block'; });
 function sendTicket(){
-  const name = document.getElementById('name').value.trim() || "Guest";
-  const problem = document.getElementById('problem').value.trim() || "General fix-it job";
-  const priority = document.getElementById('priority').value;
-  const city = document.getElementById('city').value;
-  jobs.unshift({name:name, city:city, problem:problem, priority:priority, status:"Waiting"});
-  spinWheel();
-  render();
-  document.getElementById('estimateBox').style.display='block';
+  const cust=document.getElementById('custName').value.trim()||"Guest";
+  const email=document.getElementById('custEmail').value.trim()||"no email";
+  const phone=document.getElementById('custPhone').value.trim()||"no phone";
+  const owner=document.getElementById('ownerName').value||"Jayson - JM Paradise";
+  const ownerEmail=document.getElementById('ownerEmail').value||"jmparadiseninja@gmail.com";
+  const problem=document.getElementById('problem').value.trim()||"General fix-it job";
+  jobs.unshift({cust:cust,email:email,phone:phone,owner:owner,ownerEmail:ownerEmail,city:document.getElementById('city').value,problem:problem,priority:document.getElementById('priority').value,status:"Waiting",media:currentMedia});
+  spinWheel(); render(); document.getElementById('estimateBox').style.display='block';
+  try{ if(SUPABASE_URL.startsWith("http")){ fetch(SUPABASE_URL+"/rest/v1/"+TABLE,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({name:cust,email:email,problem:problem,status:"Waiting"})}).catch(()=>{});} }catch(e){}
 }
 document.getElementById('addBtn').addEventListener('click', sendTicket);
 document.getElementById('wheelBtn').addEventListener('click', sendTicket);
