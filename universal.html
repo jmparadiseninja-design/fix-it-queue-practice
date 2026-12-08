@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix-It Queue - Universal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
+.top{background:#111827;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.wheel{width:52px;height:52px;border-radius:50%;background:#0ea5e9;border:3px solid #22d3ee;font-size:24px}
+.main{padding:0 14px 20px;max-width:900px;margin:0 auto}
+.card{background:#1f2937;border-radius:14px;padding:14px;margin:10px 0}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border-radius:8px;border:1px solid #374151;background:#111827;color:#fff}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+.btn-blue{background:#0ea5e9;color:#fff} .btn-green{background:#22c55e;color:#000}
+</style>
+</head>
+<body>
+<div class="top"><button class="wheel">🛞</button><div><h1 style="margin:0;font-size:18px">Fix-It Queue - Universal</h1><p style="margin:2px 0;color:#9ca3af;font-size:12px">For ANY Handyman - Put YOUR name and YOUR keys</p></div></div>
+<div class="main">
+<div class="card"><h2>1. CUSTOMER</h2><input id="custName" placeholder="Customer Name"><input id="custEmail" placeholder="Customer Email"></div>
+<div class="card"><h2>2. OWNER</h2><input id="ownerName" placeholder="YOUR Business Name"><input id="ownerEmail" placeholder="YOUR Email"></div>
+<div class="card"><h2>3. JOB</h2><select id="priority"><option>Standard</option><option>Emergency</option></select><textarea id="problem" rows="3" placeholder="What needs fixing?"></textarea></div>
+<div class="card"><button class="btn btn-blue" onclick="document.getElementById('estimateBox').textContent='$80 - $120 - Starting Estimate'">Press Estimate</button><div id="estimateBox" style="text-align:center;font-size:20px;font-weight:bold;margin:12px 0;color:#22c55e">Press Estimate</div><button class="btn btn-green" onclick="addJob()">ADD - Send Ticket</button></div>
+<div class="card"><h2>QUEUE</h2><div id="feed">Loading...</div></div>
+</div>
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY_HERE";
+const TABLE = "YOUR_TABLE_NAME_HERE";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+async function addJob(){
+  const name=document.getElementById('custName').value||"Customer";
+  const problem=document.getElementById('problem').value||"Test job";
+  const owner_name=document.getElementById('ownerName').value||"Owner";
+  const {error}=await sb.from(TABLE).insert([{name,problem,owner_name,status:"Waiting",estimate:"$80 - $120"}]);
+  if(error){ alert(error.message); return; } alert("Sent!"); loadJobs();
+}
+async function loadJobs(){
+  const {data}=await sb.from(TABLE).select('*').order('created_at',{ascending:false});
+  document.getElementById('feed').innerHTML=(data||[]).map(j=>'<div style="background:#111827;padding:10px;border-radius:10px;margin:8px 0"><b>'+j.name+'</b> → '+j.owner_name+' • '+j.status+'<br>'+j.problem+'</div>').join('')||"No jobs yet.";
+}
+loadJobs();
+</script>
+</body>
+</html>
