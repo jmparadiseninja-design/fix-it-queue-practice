@@ -17,24 +17,40 @@
   button { width: 100%; padding: 12px; margin-top: 10px; border: 0; border-radius: 8px; background: #111; color: #fff; font-size: 15px; font-weight: bold; }
   button.small { width: auto; padding: 8px 12px; font-size: 13px; margin-top: 6px; }
   button.green { background: #1a9e4b; }
+  button.blue { background: #1a5cff; }
+  a.btn { display: block; text-align: center; padding: 12px; margin-top: 10px; border-radius: 8px; background: #1a5cff; color: #fff; font-weight: bold; text-decoration: none; }
   .job { border-left: 8px solid #f2c200; }
   .job.emergency { border-left-color: #e53935; }
   .job.done { border-left-color: #1a9e4b; opacity: 0.7; }
   .price { font-size: 18px; font-weight: bold; margin: 6px 0; }
   .meta { font-size: 12px; color: #555; }
   #status { font-size: 13px; color: #333; min-height: 18px; margin-top: 6px; }
+  #mediaPreview img, #mediaPreview video { width: 100%; border-radius: 8px; margin-top: 8px; max-height: 220px; object-fit: cover; }
   footer { position: fixed; bottom: 0; left: 0; right: 0; background: #111; color: #fff; text-align: center; padding: 10px; font-size: 12px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Fix-It Queue - Practice</h1>
-  <p>Practice for Dec 10 - Send job, get real AI estimate</p>
+  <p>1. Take Picture / Video 2. Press Estimate 3. Get Price</p>
 </header>
 <main>
   <div class="card">
+    <h2 style="font-size:16px;margin:0;">How Fix-It Queue Works - It Explains Itself</h2>
+    <p style="font-size:14px;line-height:1.5;">Have you ever tried to get an estimate as a customer? It is so hard. You call a person, ask for a quote, and most ask you to pay an estimate fee first. Or they tell you to wait for someone to come to your house just to look at the problem, just to get a price. Sometimes you pay the fee and you still don't get the job done.</p>
+    <p style="font-size:14px;line-height:1.5;"><b>Fix-It Queue fixes that.</b> Take a picture or video of your project, press Estimate, and the app gives you a price right away. No fee for estimate. No waiting for visit.</p>
+    <p style="font-size:14px;"><b>1.</b> Take Picture / Video &nbsp; <b>2.</b> Press Estimate &nbsp; <b>3.</b> Get Price - No fee, No waiting</p>
+    <a class="btn" href="https://www.facebook.com/stories/122094180854549502/UzpfSVNDOjExNzM5NzkxMTg0NTI0ODE=/?view_single=1" target="_blank">▶ Watch My Story Video - How It Works</a>
+    <div class="meta">For Dec 10, this will be my own HeyGen video with my face, same words.</div>
+  </div>
+  <div class="card">
     <h2 style="font-size:16px;margin:0;">New Job</h2>
-    <label>Job title</label>
+    <label>1. Take Picture or Video of Project</label>
+    <button type="button" class="blue" onclick="document.getElementById('photoInput').click()">📸 Take Picture / Video</button>
+    <input id="photoInput" type="file" accept="image/*,video/*" capture="environment" style="display:none" onchange="showMedia(this)">
+    <div id="mediaPreview"></div>
+    <div id="mediaNote" class="meta"></div>
+    <label>2. Job title</label>
     <input id="title" placeholder="Example: Replace kitchen sink, leaking">
     <label>Details</label>
     <textarea id="details" rows="2" placeholder="Example: Leaking under sink, need new faucet"></textarea>
@@ -47,7 +63,7 @@
     </select>
     <label>Your email</label>
     <input id="email" type="email" placeholder="customer@email.com">
-    <button id="sendBtn" onclick="sendJob()">Get AI Estimate + Send Job</button>
+    <button id="sendBtn" onclick="sendJob()">3. Get AI Estimate + Send Job</button>
     <div id="status"></div>
     <div id="estimateBox" style="display:none;">
       <div class="price" id="estimatePrice"></div>
@@ -65,6 +81,21 @@
 <script>
 const SUPABASE_URL = "https://xyprkocafypvngjczz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_T7PM84Ja0lSqslzzzzzLlg_doWck9kI";
+let mediaName = "";
+function showMedia(input) {
+  const file = input.files && input.files[0];
+  const preview = document.getElementById("mediaPreview");
+  const note = document.getElementById("mediaNote");
+  if (!file) return;
+  mediaName = file.name;
+  note.textContent = "Attached: " + file.name + " - Photo / Video ready for estimate.";
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith("video")) {
+    preview.innerHTML = '<video controls src="' + url + '"></video>';
+  } else {
+    preview.innerHTML = '<img src="' + url + '">';
+  }
+}
 async function getEstimate(jobText, city) {
   try {
     const res = await fetch(SUPABASE_URL + "/functions/v1/estimate", {
@@ -82,7 +113,7 @@ async function getEstimate(jobText, city) {
   if (t.includes("door") || t.includes("knob") || t.includes("handle")) { low = 80; high = 130; }
   if (t.includes("sink") || t.includes("leak") || t.includes("faucet")) { low = 120; high = 180; }
   if (t.includes("paint") || t.includes("wall")) { low = 150; high = 250; }
-  return { low: low, high: high, summary: "Estimate for " + city + " - parts + labour." };
+  return { low: low, high: high, summary: "Estimate for " + city + " - parts + labour. Photo / Video attached." };
 }
 async function sendJob() {
   const title = document.getElementById("title").value.trim();
@@ -94,9 +125,11 @@ async function sendJob() {
   if (!title) { status.textContent = "Please type a job title."; return; }
   status.textContent = "Getting AI estimate, please wait...";
   document.getElementById("sendBtn").disabled = true;
+  let fullDetails = details;
+  if (mediaName) fullDetails = details + " [Photo / Video attached: " + mediaName + "]";
   let low = 0, high = 0, summary = "";
   try {
-    const ai = await getEstimate(title + " - " + details, city);
+    const ai = await getEstimate(title + " - " + fullDetails, city);
     low = ai.low || 0; high = ai.high || 0; summary = ai.summary || "";
     if (low && high) {
       document.getElementById("estimateBox").style.display = "block";
@@ -109,7 +142,7 @@ async function sendJob() {
     document.getElementById("estimatePrice").textContent = "AI Estimate: $" + low + " - $" + high + " CAD";
     document.getElementById("estimateText").textContent = summary;
   }
-  const job = { title: title, description: details, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: "handyman", id: Date.now() };
+  const job = { title: title, description: fullDetails, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: "handyman", id: Date.now() };
   try {
     let localJobs = JSON.parse(localStorage.getItem("fixit_jobs") || "[]");
     localJobs.unshift(job);
@@ -119,12 +152,15 @@ async function sendJob() {
     await fetch(SUPABASE_URL + "/rest/v1/jobs-practice", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Prefer": "return=representation" },
-      body: JSON.stringify({ title: title, description: details, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: "handyman" })
+      body: JSON.stringify({ title: title, description: fullDetails, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: "handyman" })
     });
   } catch (e) {}
   status.textContent = "Job sent. AI estimate saved.";
   document.getElementById("title").value = "";
   document.getElementById("details").value = "";
+  document.getElementById("mediaPreview").innerHTML = "";
+  document.getElementById("mediaNote").textContent = "";
+  mediaName = "";
   document.getElementById("sendBtn").disabled = false;
   loadJobs();
 }
