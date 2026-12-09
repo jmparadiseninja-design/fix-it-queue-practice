@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fix-It Queue - Universal</title>
+<title>Fix-It Queue - Universal Practice</title>
 <style>
     * { box-sizing: border-box; }
   body { font-family: Arial, sans-serif; margin: 0; background: #f2f2f2; font-size: 14px; }
@@ -28,7 +28,7 @@
 </head>
 <body>
 <header>
-  <h1>Fix-It Queue - Universal</h1>
+  <h1>Fix-It Queue - Universal Practice</h1>
   <p>One queue for every business - Handyman, Cleaning, Dog Walker, and more</p>
 </header>
 <main>
@@ -70,7 +70,7 @@
     <button class="small" onclick="loadJobs()">Refresh Queue</button>
   </div>
 </main>
-<footer>Fix-It Queue Universal - JM Paradise</footer>
+<footer>Fix-It Queue Universal Practice - JM Paradise</footer>
 <script>
 const SUPABASE_URL = "https://xyprkocafypvngjczz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_T7PM84Ja0lSqslzzzzzLlg_doWck9kI";
@@ -123,12 +123,12 @@ async function sendJob() {
   }
   const job = { title: title, description: details, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: business_type, id: Date.now() };
   try {
-    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs") || "[]");
+    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
     localJobs.unshift(job);
-    localStorage.setItem("fixit_universal_jobs", JSON.stringify(localJobs));
+    localStorage.setItem("fixit_universal_jobs_practice", JSON.stringify(localJobs));
   } catch (e) {}
   try {
-    await fetch(SUPABASE_URL + "/rest/v1/jobs", {
+    await fetch(SUPABASE_URL + "/rest/v1/jobs-practice", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Prefer": "return=representation" },
       body: JSON.stringify({ title: title, description: details, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: business_type })
@@ -155,7 +155,7 @@ async function loadJobs() {
   const list = document.getElementById("list");
   list.innerHTML = "Loading...";
   try {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/jobs?order=created_at.desc&limit=20", {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?order=created_at.desc&limit=20", {
       headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
     });
     if (!res.ok) throw new Error("Supabase " + res.status);
@@ -164,7 +164,7 @@ async function loadJobs() {
     throw new Error("empty");
   } catch (e) {
     try {
-      let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs") || "[]");
+      let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
       showJobs(localJobs);
     } catch (e2) {
       list.innerHTML = "<p>No jobs yet. Add one above.</p>";
@@ -173,16 +173,16 @@ async function loadJobs() {
 }
 async function markDone(id) {
   try {
-    await fetch(SUPABASE_URL + "/rest/v1/jobs?id=eq." + id, {
+    await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?id=eq." + id, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Prefer": "return=representation" },
       body: JSON.stringify({ status: "done" })
     });
   } catch (e) {}
   try {
-    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs") || "[]");
+    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
     localJobs = localJobs.map(function(j) { if (String(j.id) === String(id)) j.status = "done"; return j; });
-    localStorage.setItem("fixit_universal_jobs", JSON.stringify(localJobs));
+    localStorage.setItem("fixit_universal_jobs_practice", JSON.stringify(localJobs));
   } catch (e) {}
   loadJobs();
 }
