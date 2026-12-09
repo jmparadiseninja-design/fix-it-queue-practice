@@ -156,26 +156,32 @@ async function sendJob() {
 async function loadJobs() {
   const list = document.getElementById("list");
   list.innerHTML = "Loading...";
-  const res = await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?order=created_at.desc&limit=20", {
-    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
-  });
-  const jobs = await res.json();
-  if (!jobs || !jobs.length) { list.innerHTML = "<p>No jobs yet. Add one above.</p>"; return; }
-  list.innerHTML = "";
-  jobs.forEach(function(j) {
-    const div = document.createElement("div");
-    div.className = "card job " + (j.priority === "emergency" ? "emergency" : "") + " " + (j.status === "done" ? "done" : "");
-    div.innerHTML =
-      "<b>" + (j.title || "") + "</b>" +
-      "<div class='meta'>" + (j.city || "") + " - " + (j.priority || "") + " - " + (j.status || "") + "</div>" +
-      "<div>" + (j.description || "") + "</div>" +
-      "<div class='price'>" + (j.price_min && j.price_max ? "$" + j.price_min + " - $" + j.price_max + " CAD" : "No estimate yet") + "</div>" +
-      "<div class='meta'>" + (j.estimate_text || "") + "</div>" +
-      (j.status !== "done" ? "<button class='small green' onclick=\"markDone('" + j.id + "')\">Tap Done</button>" : "<div class='meta'>Done</div>");
-    list.appendChild(div);
-  });
+  try {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?order=created_at.desc&limit=20", {
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
+    });
+    if (!res.ok) {
+      throw new Error("Supabase says " + res.status + " - " + await res.text());
+    }
+    const jobs = await res.json();
+    if (!jobs || !jobs.length) { list.innerHTML = "<p>No jobs yet. Add one above.</p>"; return; }
+    list.innerHTML = "";
+    jobs.forEach(function(j) {
+      const div = document.createElement("div");
+      div.className = "card job " + (j.priority === "emergency" ? "emergency" : "") + " " + (j.status === "done" ? "done" : "");
+      div.innerHTML =
+        "<b>" + (j.title || "") + "</b>" +
+        "<div class='meta'>" + (j.city || "") + " - " + (j.priority || "") + " - " + (j.status || "") + "</div>" +
+        "<div>" + (j.description || "") + "</div>" +
+        "<div class='price'>" + (j.price_min && j.price_max ? "$" + j.price_min + " - $" + j.price_max + " CAD" : "No estimate yet") + "</div>" +
+        "<div class='meta'>" + (j.estimate_text || "") + "</div>" +
+        (j.status !== "done" ? "<button class='small green' onclick=\"markDone('" + j.id + "')\">Tap Done</button>" : "<div class='meta'>Done</div>");
+      list.appendChild(div);
+    });
+  } catch (e) {
+    list.innerHTML = "<p>Queue cannot load. Error: " + e.message + "</p><p>Estimate above still works. Do hard refresh Ctrl + Shift + R.</p>";
+  }
 }
-
 async function markDone(id) {
   await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?id=eq." + id, {
     method: "PATCH",
