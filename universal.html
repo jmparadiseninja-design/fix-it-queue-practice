@@ -3,225 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fix-It Queue - Universal Practice</title>
+<title>Fix-It Queue - Universal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-    * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; margin: 0; background: #f2f2f2; font-size: 14px; }
-  header { background: #111; color: #fff; padding: 10px; text-align: center; }
-  header h1 { font-size: 18px; margin: 2px 0; }
-  header p { font-size: 11px; margin: 0; opacity: 0.8; }
-  main { padding: 10px; padding-bottom: 70px; max-width: 700px; margin: 0 auto; }
-  .card { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-  label { font-size: 12px; font-weight: bold; display: block; margin-top: 8px; }
-  input, textarea, select { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
-  button { width: 100%; padding: 12px; margin-top: 10px; border: 0; border-radius: 8px; background: #111; color: #fff; font-size: 15px; font-weight: bold; }
-  button.small { width: auto; padding: 8px 12px; font-size: 13px; margin-top: 6px; }
-  button.green { background: #1a9e4b; }
-  button.blue { background: #1a5cff; }
-  a.btn { display: block; text-align: center; padding: 12px; margin-top: 10px; border-radius: 8px; background: #1a5cff; color: #fff; font-weight: bold; text-decoration: none; }
-  .job { border-left: 8px solid #f2c200; }
-  .job.emergency { border-left-color: #e53935; }
-  .job.done { border-left-color: #1a9e4b; opacity: 0.7; }
-  .price { font-size: 18px; font-weight: bold; margin: 6px 0; }
-  .meta { font-size: 12px; color: #555; }
-  #status { font-size: 13px; color: #333; min-height: 18px; margin-top: 6px; }
-  #mediaPreview img, #mediaPreview video { width: 100%; border-radius: 8px; margin-top: 8px; max-height: 220px; object-fit: cover; }
-  footer { position: fixed; bottom: 0; left: 0; right: 0; background: #111; color: #fff; text-align: center; padding: 10px; font-size: 12px; }
+*{box-sizing:border-box} body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
+.top{background:#111827;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.wheel{width:52px;height:52px;border-radius:50%;background:#0ea5e9;border:3px solid #22d3ee;font-size:24px}
+.main{padding:0 14px 20px;max-width:900px;margin:0 auto}
+.card{background:#1f2937;border-radius:14px;padding:14px;margin:10px 0}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border-radius:8px;border:1px solid #374151;background:#111827;color:#fff}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+.btn-blue{background:#0ea5e9;color:#fff} .btn-green{background:#22c55e;color:#000}
 </style>
 </head>
 <body>
-<header>
-  <h1>Fix-It Queue - Universal Practice</h1>
-  <p>1. Take Picture / Video 2. Press Estimate 3. Get Price</p>
-</header>
-<main>
-  <div class="card">
-    <h2 style="font-size:16px;margin:0;">How Fix-It Queue Works - It Explains Itself</h2>
-    <p style="font-size:14px;line-height:1.5;">Have you ever tried to get an estimate as a customer? It is so hard. You call a person, ask for a quote, and most ask you to pay an estimate fee first. Or they tell you to wait for someone to come to your house just to look at the problem, just to get a price. Sometimes you pay the fee and you still don't get the job done.</p>
-    <p style="font-size:14px;line-height:1.5;"><b>Fix-It Queue fixes that.</b> Take a picture or video of your project, press Estimate, and the app gives you a price right away. No fee for estimate. No waiting for visit. Works for any business.</p>
-    <p style="font-size:14px;"><b>1.</b> Take Picture / Video &nbsp; <b>2.</b> Press Estimate &nbsp; <b>3.</b> Get Price</p>
-    <a class="btn" href="https://www.facebook.com/stories/122094180854549502/UzpfSVNDOjExNzM5NzkxMTg0NTI0ODE=/?view_single=1" target="_blank">▶ Watch My Story Video - How It Works</a>
-    <div class="meta">For Dec 10, this will be my own HeyGen video with my face, same words.</div>
-  </div>
-  <div class="card">
-    <h2 style="font-size:16px;margin:0;">New Job - Any Business</h2>
-    <label>Business type</label>
-    <select id="business_type">
-      <option value="handyman">Handyman - Residential Maintenance</option>
-      <option value="cleaning">Cleaning Services</option>
-      <option value="dog walker">Dog Walker</option>
-      <option value="pest control">Pest Control</option>
-      <option value="massage">Massage / Wellness</option>
-      <option value="other">Other Business</option>
-    </select>
-    <label>1. Take Picture or Video of Project</label>
-    <button type="button" class="blue" onclick="document.getElementById('photoInput').click()">📸 Take Picture / Video</button>
-    <input id="photoInput" type="file" accept="image/*,video/*" capture="environment" style="display:none" onchange="showMedia(this)">
-    <div id="mediaPreview"></div>
-    <div id="mediaNote" class="meta"></div>
-    <label>2. Job title</label>
-    <input id="title" placeholder="Example: Replace kitchen sink, leaking">
-    <label>Details</label>
-    <textarea id="details" rows="2" placeholder="Example: Leaking under sink, need new faucet"></textarea>
-    <label>City</label>
-    <input id="city" value="Brampton">
-    <label>Priority</label>
-    <select id="priority">
-      <option value="standard">Standard - Yellow</option>
-      <option value="emergency">Emergency - Red</option>
-    </select>
-    <label>Your email</label>
-    <input id="email" type="email" placeholder="customer@email.com">
-    <button id="sendBtn" onclick="sendJob()">3. Get AI Estimate + Send Job</button>
-    <div id="status"></div>
-    <div id="estimateBox" style="display:none;">
-      <div class="price" id="estimatePrice"></div>
-      <div class="meta" id="estimateText"></div>
-    </div>
-  </div>
-  <div class="card">
-    <h2 style="font-size:16px;margin:0;">Queue - All Businesses</h2>
-    <div class="meta">Tap Done when job is finished. Emergency = Red, Standard = Yellow, Done = Green.</div>
-    <div id="list"></div>
-    <button class="small" onclick="loadJobs()">Refresh Queue</button>
-  </div>
-</main>
-<footer>Fix-It Queue Universal Practice - JM Paradise</footer>
+<div class="top"><button class="wheel">🛞</button><div><h1 style="margin:0;font-size:18px">Fix-It Queue - Universal</h1><p style="margin:2px 0;color:#9ca3af;font-size:12px">For ANY Handyman - Put YOUR name and YOUR keys</p></div></div>
+<div class="card" style="margin:10px 14px;text-align:center"><h2 style="color:#22d3ee">▶ Watch Fix-It Queue</h2><a href="https://youtube.com/shorts/NyNnCtEI3PU" target="_blank" style="display:block;background:#ff0000;color:#fff;padding:12px;border-radius:10px;font-weight:bold;text-decoration:none">▶ Watch on YouTube Shorts</a><br><iframe width="100%" height="315" src="https://www.youtube.com/embed/NyNnCtEI3PU" frameborder="0" allowfullscreen style="border-radius:10px"></iframe></div>
+<div class="main">
+<div class="card"><h2>1. CUSTOMER</h2><input id="custName" placeholder="Customer Name"><input id="custEmail" placeholder="Customer Email"></div>
+<div class="card"><h2>2. OWNER</h2><input id="ownerName" placeholder="YOUR Business Name"><input id="ownerEmail" placeholder="YOUR Email"></div>
+<div class="card"><h2>3. JOB</h2><select id="priority"><option>Standard</option><option>Emergency</option></select><textarea id="problem" rows="3" placeholder="What needs fixing?"></textarea></div>
+<div class="card"><button class="btn btn-blue" onclick="document.getElementById('estimateBox').textContent='$80 - $120 - Starting Estimate'">Press Estimate</button><div id="estimateBox" style="text-align:center;font-size:20px;font-weight:bold;margin:12px 0;color:#22c55e">Press Estimate</div><button class="btn btn-green" onclick="addJob()">ADD - Send Ticket</button></div>
+<div class="card"><h2>QUEUE</h2><div id="feed">Loading...</div></div>
+</div>
 <script>
-const SUPABASE_URL = "https://xyprkocafypvngjczz.supabase.co";
+const SUPABASE_URL = "https://xypzrkcocsfypvngjczz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_T7PM84Ja0lSqslzzzzzLlg_doWck9kI";
-let mediaName = "";
-function showMedia(input) {
-  const file = input.files && input.files[0];
-  const preview = document.getElementById("mediaPreview");
-  const note = document.getElementById("mediaNote");
-  if (!file) return;
-  mediaName = file.name;
-  note.textContent = "Attached: " + file.name + " - Photo / Video ready for estimate.";
-  const url = URL.createObjectURL(file);
-  if (file.type.startsWith("video")) {
-    preview.innerHTML = '<video controls src="' + url + '"></video>';
-  } else {
-    preview.innerHTML = '<img src="' + url + '">';
-  }
-}
-async function getEstimate(jobText, city) {
-  try {
-    const res = await fetch(SUPABASE_URL + "/functions/v1/estimate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
-      body: JSON.stringify({ job: jobText, city: city })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.low && data.high) return data;
-    }
-  } catch (e) {}
-  let low = 90, high = 140;
-  const t = jobText.toLowerCase();
-  if (t.includes("door") || t.includes("knob") || t.includes("handle")) { low = 80; high = 130; }
-  if (t.includes("sink") || t.includes("leak") || t.includes("faucet")) { low = 120; high = 180; }
-  if (t.includes("paint") || t.includes("wall")) { low = 150; high = 250; }
-  if (t.includes("clean")) { low = 100; high = 180; }
-  if (t.includes("dog") || t.includes("walk")) { low = 25; high = 45; }
-  return { low: low, high: high, summary: "Estimate for " + city + " - parts + labour. Photo / Video attached." };
-}
-async function sendJob() {
-  const business_type = document.getElementById("business_type").value;
-  const title = document.getElementById("title").value.trim();
-  const details = document.getElementById("details").value.trim();
-  const city = document.getElementById("city").value.trim() || "Brampton";
-  const priority = document.getElementById("priority").value;
-  const email = document.getElementById("email").value.trim();
-  const status = document.getElementById("status");
-  if (!title) { status.textContent = "Please type a job title."; return; }
-  status.textContent = "Getting AI estimate, please wait...";
-  document.getElementById("sendBtn").disabled = true;
-  let fullDetails = details;
-  if (mediaName) fullDetails = details + " [Photo / Video attached: " + mediaName + "]";
-  let low = 0, high = 0, summary = "";
-  try {
-    const ai = await getEstimate(business_type + " - " + title + " - " + fullDetails, city);
-    low = ai.low || 0; high = ai.high || 0; summary = ai.summary || "";
-    if (low && high) {
-      document.getElementById("estimateBox").style.display = "block";
-      document.getElementById("estimatePrice").textContent = "AI Estimate: $" + low + " - $" + high + " CAD";
-      document.getElementById("estimateText").textContent = summary;
-    }
-  } catch (e) {
-    low = 90; high = 140; summary = "Estimate for " + city + " - parts + labour.";
-    document.getElementById("estimateBox").style.display = "block";
-    document.getElementById("estimatePrice").textContent = "AI Estimate: $" + low + " - $" + high + " CAD";
-    document.getElementById("estimateText").textContent = summary;
-  }
-  const job = { title: title, description: fullDetails, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: business_type, id: Date.now() };
-  try {
-    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
-    localJobs.unshift(job);
-    localStorage.setItem("fixit_universal_jobs_practice", JSON.stringify(localJobs));
-  } catch (e) {}
-  try {
-    await fetch(SUPABASE_URL + "/rest/v1/jobs-practice", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Prefer": "return=representation" },
-      body: JSON.stringify({ title: title, description: fullDetails, city: city, priority: priority, status: "open", email: email, price_min: low, price_max: high, estimate_text: summary, business_type: business_type })
-    });
-  } catch (e) {}
-  status.textContent = "Job sent. AI estimate saved.";
-  document.getElementById("title").value = "";
-  document.getElementById("details").value = "";
-  document.getElementById("mediaPreview").innerHTML = "";
-  document.getElementById("mediaNote").textContent = "";
-  mediaName = "";
-  document.getElementById("sendBtn").disabled = false;
-  loadJobs();
-}
-function showJobs(jobs) {
-  const list = document.getElementById("list");
-  if (!jobs || !jobs.length) { list.innerHTML = "<p>No jobs yet. Add one above.</p>"; return; }
-  list.innerHTML = "";
-  jobs.forEach(function(j) {
-    const div = document.createElement("div");
-    div.className = "card job " + (j.priority === "emergency" ? "emergency" : "") + " " + (j.status === "done" ? "done" : "");
-    div.innerHTML = "<b>" + (j.title || "") + "</b>" + "<div class='meta'>" + (j.business_type || "") + " - " + (j.city || "") + " - " + (j.priority || "") + " - " + (j.status || "") + "</div>" + "<div>" + (j.description || "") + "</div>" + "<div class='price'>" + (j.price_min && j.price_max ? "$" + j.price_min + " - $" + j.price_max + " CAD" : "No estimate yet") + "</div>" + "<div class='meta'>" + (j.estimate_text || "") + "</div>" + (j.status !== "done" ? "<button class='small green' onclick=\"markDone('" + j.id + "')\">Tap Done</button>" : "<div class='meta'>Done</div>");
-    list.appendChild(div);
-  });
-}
-async function loadJobs() {
-  const list = document.getElementById("list");
-  list.innerHTML = "Loading...";
-  try {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?order=created_at.desc&limit=20", {
-      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
-    });
-    if (!res.ok) throw new Error("Supabase " + res.status);
-    const jobs = await res.json();
-    if (jobs && jobs.length) { showJobs(jobs); return; }
-    throw new Error("empty");
-  } catch (e) {
-    try {
-      let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
-      showJobs(localJobs);
-    } catch (e2) {
-      list.innerHTML = "<p>No jobs yet. Add one above.</p>";
-    }
-  }
-}
-async function markDone(id) {
-  try {
-    await fetch(SUPABASE_URL + "/rest/v1/jobs-practice?id=eq." + id, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Prefer": "return=representation" },
-      body: JSON.stringify({ status: "done" })
-    });
-  } catch (e) {}
-  try {
-    let localJobs = JSON.parse(localStorage.getItem("fixit_universal_jobs_practice") || "[]");
-    localJobs = localJobs.map(function(j) { if (String(j.id) === String(id)) j.status = "done"; return j; });
-    localStorage.setItem("fixit_universal_jobs_practice", JSON.stringify(localJobs));
-  } catch (e) {}
-  loadJobs();
-}
+const TABLE = "jobs-practice";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+async function addJob(){const name=document.getElementById('custName').value||"Customer";const problem=document.getElementById('problem').value||"Test job";const owner_name=document.getElementById('ownerName').value||"Owner";const {error}=await sb.from(TABLE).insert([{name,problem,owner_name,status:"Waiting",estimate:"$80 - $120"}]);if(error){alert(error.message);return;}alert("Sent!");loadJobs();}
+async function loadJobs(){const {data,error}=await sb.from(TABLE).select('*').order('created_at',{ascending:false});if(error){document.getElementById('feed').textContent="Error: "+error.message;return;}document.getElementById('feed').innerHTML=(data||[]).map(j=>'<div style="background:#111827;padding:10px;border-radius:10px;margin:8px 0"><b>'+j.name+'</b> → '+j.owner_name+' • '+j.status+'<br>'+j.problem+'</div>').join('')||"No jobs yet.";}
 loadJobs();
 </script>
 </body>
